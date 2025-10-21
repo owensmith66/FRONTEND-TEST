@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Supabase + HTML Demo</title>
+  </head>
+
+  <body>
+    <h1>Supabase + HTML Demo</h1>
+
+    <input id="sampleData" type="text" placeholder="Enter some data" />
+    <button id="addBtn">Add Record</button>
+    <button id="getBtn">Get Records</button>
+
+    <pre id="output"></pre>
+
+    <!-- Import map -->
+    <script type="importmap">
+    {
+      "imports": {
+        "@supabase/supabase-js": "https://esm.sh/@supabase/supabase-js@2"
+      }
+    }
+    </script>
+
+    <script type="module">
+      import { createClient } from "@supabase/supabase-js"
+
+      // ⬇️ Replace these with your Supabase project details
+      const SUPABASE_URL = "https://xknkbjhunlafsxrwumlp.supabase.co"
+      const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhrbmtiamh1bmxhZnN4cnd1bWxwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA3MDY4ODEsImV4cCI6MjA3NjI4Mjg4MX0.dEe1wUthieBjnyOzjpxkh3OTTkyQIOHYOB0YpVFk4mA"
+
+      // Create Supabase client
+      const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+
+      const output = document.getElementById('output')
+      const input = document.getElementById('sampleData')
+      const addBtn = document.getElementById('addBtn')
+      const getBtn = document.getElementById('getBtn')
+
+      // Add record
+      addBtn.addEventListener('click', async () => {
+        const value = input.value.trim()
+        if (!value) return alert('Please enter some data')
+
+        const { data, error } = await supabase
+          .from('tbl_test')
+          .insert([{ sampleData: value }])
+          .select()
+
+        if (error) {
+          console.error(error)
+          output.textContent = "❌ Error: " + error.message
+        } else {
+          output.textContent = "✅ Added:\n" + JSON.stringify(data, null, 2)
+        }
+      })
+
+      // Get records
+      getBtn.addEventListener('click', async () => {
+        const { data, error } = await supabase
+          .from('tbl_test')
+          .select('*')
+          .order('createdAt', { ascending: false })
+
+        if (error) {
+          console.error(error)
+          output.textContent = "❌ Error: " + error.message
+        } else {
+          output.textContent = "📦 Records:\n" + JSON.stringify(data, null, 2)
+        }
+      })
+    </script>
+  </body>
+</html>
